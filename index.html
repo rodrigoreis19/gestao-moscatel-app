@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Gestão Moscatel</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbzjBkRlcwYFz6yaMra-ktBwPqZIgcIo7NxC6LFNEUxsH7pD4XxNsYh3kSyk3aKeAyMP/exec"
+    allow="clipboard-read; clipboard-write; camera; geolocation"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
