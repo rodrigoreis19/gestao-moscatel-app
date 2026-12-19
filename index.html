@@ -105,6 +105,10 @@
       const btnAbrir = document.getElementById("btnAbrir");
       if (btnAbrir) btnAbrir.href = destino.toString();
 
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -115,7 +119,12 @@
       const btnInstalar = document.getElementById("btnInstalar");
       const dicaManual = document.getElementById("dicaManual");
 
+      if (isStandalone && btnInstalar) {
+        btnInstalar.hidden = true;
+      }
+
       window.addEventListener("beforeinstallprompt", (event) => {
+        if (isStandalone) return;
         event.preventDefault();
         deferredPrompt = event;
         if (btnInstalar) btnInstalar.hidden = false;
