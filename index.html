@@ -24,33 +24,73 @@
     .card {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 28px 24px;
       max-width: 420px;
       width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
     .card img {
-      width: 72px;
-      height: 72px;
+      width: 92px;
+      height: 92px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       background: #fff;
+      padding: 4px;
     }
-    a {
-      color: #38bdf8;
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p { font-size: 14px; color: #cbd5e1; line-height: 1.45; }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
       font-weight: 600;
-      word-break: break-all;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+    }
+    #btnInstalar {
+      background: #2563eb;
+      color: #fff;
+    }
+    #btnInstalar[hidden] { display: none; }
+    a.btn-abrir {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #334155;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94a3b8;
     }
   </style>
 </head>
 <body>
-  <div class="card">
+  <main class="card">
     <img src="./icon-192.png" alt="Moscatel Informática" />
-    <p>Abrindo Gestão Moscatel...</p>
-    <p style="margin-top: 10px; font-size: 13px;">
-      <a id="linkDestino" href="#">Clique aqui se não abrir automaticamente</a>
+    <h1>Gestão Moscatel</h1>
+    <p>Instale o atalho no celular ou computador e acesse o sistema mantendo os parâmetros do portal.</p>
+
+    <div class="actions">
+      <button id="btnInstalar" type="button" hidden>Instalar aplicativo</button>
+      <a id="btnAbrir" class="btn btn-abrir" href="#">Abrir sistema</a>
+    </div>
+
+    <p id="dicaManual" class="hint">
+      No Chrome/Edge: menu ⋮ → Instalar aplicativo ou Adicionar à tela inicial. No iPhone: Compartilhar → Adicionar à Tela de Início.
     </p>
-  </div>
+  </main>
 
   <script>
     (function () {
@@ -62,15 +102,39 @@
         destino.searchParams.set(chave, valor);
       });
 
-      const urlFinal = destino.toString();
-      const linkEl = document.getElementById("linkDestino");
-      if (linkEl) linkEl.href = urlFinal;
+      const btnAbrir = document.getElementById("btnAbrir");
+      if (btnAbrir) btnAbrir.href = destino.toString();
 
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
       }
 
-      window.location.replace(urlFinal);
+      let deferredPrompt = null;
+      const btnInstalar = document.getElementById("btnInstalar");
+      const dicaManual = document.getElementById("dicaManual");
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        if (btnInstalar) btnInstalar.hidden = false;
+      });
+
+      if (btnInstalar) {
+        btnInstalar.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice.catch(() => {});
+          deferredPrompt = null;
+          btnInstalar.hidden = true;
+        });
+      }
+
+      window.addEventListener("appinstalled", () => {
+        if (btnInstalar) btnInstalar.hidden = true;
+        if (dicaManual) dicaManual.textContent = "Aplicativo instalado. Você já pode usar 'Abrir sistema'.";
+      });
     })();
   </script>
 </body>
