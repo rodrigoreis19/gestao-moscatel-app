@@ -66,6 +66,10 @@
       const linkEl = document.getElementById("linkDestino");
       if (linkEl) linkEl.href = urlFinal;
 
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
       window.location.replace(urlFinal);
     })();
   </script>
