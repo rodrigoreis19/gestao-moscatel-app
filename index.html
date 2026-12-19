@@ -10,29 +10,64 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, iframe {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      border: 0;
-      display: block;
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
       background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+    }
+    .card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    a {
+      color: #38bdf8;
+      font-weight: 600;
+      word-break: break-all;
     }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbzjBkRlcwYFz6yaMra-ktBwPqZIgcIo7NxC6LFNEUxsH7pD4XxNsYh3kSyk3aKeAyMP/exec"
-    allow="clipboard-read; clipboard-write; camera; geolocation"
-    referrerpolicy="no-referrer-when-downgrade">
-  </iframe>
+  <div class="card">
+    <img src="./icon-192.png" alt="Moscatel Informática" />
+    <p>Abrindo Gestão Moscatel...</p>
+    <p style="margin-top: 10px; font-size: 13px;">
+      <a id="linkDestino" href="#">Clique aqui se não abrir automaticamente</a>
+    </p>
+  </div>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    (function () {
+      const URL_EXEC = "https://script.google.com/macros/s/AKfycbzjBkRlcwYFz6yaMra-ktBwPqZIgcIo7NxC6LFNEUxsH7pD4XxNsYh3kSyk3aKeAyMP/exec";
+      const origem = new URLSearchParams(window.location.search);
+      const destino = new URL(URL_EXEC);
+
+      origem.forEach((valor, chave) => {
+        destino.searchParams.set(chave, valor);
       });
-    }
+
+      const urlFinal = destino.toString();
+      const linkEl = document.getElementById("linkDestino");
+      if (linkEl) linkEl.href = urlFinal;
+
+      window.location.replace(urlFinal);
+    })();
   </script>
 </body>
 </html>
