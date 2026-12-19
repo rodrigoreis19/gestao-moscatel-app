@@ -10,141 +10,29 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100dvh;
-      background: #0f172a;
-      color: #f8fafc;
-      text-align: center;
-      padding: 20px;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 28px 24px;
-      max-width: 420px;
+    html, body, iframe {
       width: 100%;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-    }
-    .card img {
-      width: 92px;
-      height: 92px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-      background: #fff;
-      padding: 4px;
-    }
-    h1 { font-size: 20px; margin-bottom: 6px; }
-    p { font-size: 14px; color: #cbd5e1; line-height: 1.45; }
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    button, a.btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
+      height: 100vh;
+      height: 100dvh;
       border: 0;
-      cursor: pointer;
-    }
-    #btnInstalar {
-      background: #2563eb;
-      color: #fff;
-    }
-    #btnInstalar[hidden] { display: none; }
-    a.btn-abrir {
+      display: block;
       background: #0f172a;
-      color: #38bdf8;
-      border: 1px solid #334155;
-    }
-    .hint {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #94a3b8;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <img src="./icon-192.png" alt="Moscatel Informática" />
-    <h1>Gestão Moscatel</h1>
-    <p>Instale o atalho no celular ou computador e acesse o sistema mantendo os parâmetros do portal.</p>
-
-    <div class="actions">
-      <button id="btnInstalar" type="button" hidden>Instalar aplicativo</button>
-      <a id="btnAbrir" class="btn btn-abrir" href="#">Abrir sistema</a>
-    </div>
-
-    <p id="dicaManual" class="hint">
-      No Chrome/Edge: menu ⋮ → Instalar aplicativo ou Adicionar à tela inicial. No iPhone: Compartilhar → Adicionar à Tela de Início.
-    </p>
-  </main>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbzjBkRlcwYFz6yaMra-ktBwPqZIgcIo7NxC6LFNEUxsH7pD4XxNsYh3kSyk3aKeAyMP/exec"
+    allow="clipboard-read; clipboard-write; camera; geolocation"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
 
   <script>
-    (function () {
-      const URL_EXEC = "https://script.google.com/macros/s/AKfycbzjBkRlcwYFz6yaMra-ktBwPqZIgcIo7NxC6LFNEUxsH7pD4XxNsYh3kSyk3aKeAyMP/exec";
-      const origem = new URLSearchParams(window.location.search);
-      const destino = new URL(URL_EXEC);
-
-      origem.forEach((valor, chave) => {
-        destino.searchParams.set(chave, valor);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
-
-      const btnAbrir = document.getElementById("btnAbrir");
-      if (btnAbrir) btnAbrir.href = destino.toString();
-
-      const isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
-        });
-      }
-
-      let deferredPrompt = null;
-      const btnInstalar = document.getElementById("btnInstalar");
-      const dicaManual = document.getElementById("dicaManual");
-
-      if (isStandalone && btnInstalar) {
-        btnInstalar.hidden = true;
-      }
-
-      window.addEventListener("beforeinstallprompt", (event) => {
-        if (isStandalone) return;
-        event.preventDefault();
-        deferredPrompt = event;
-        if (btnInstalar) btnInstalar.hidden = false;
-      });
-
-      if (btnInstalar) {
-        btnInstalar.addEventListener("click", async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice.catch(() => {});
-          deferredPrompt = null;
-          btnInstalar.hidden = true;
-        });
-      }
-
-      window.addEventListener("appinstalled", () => {
-        if (btnInstalar) btnInstalar.hidden = true;
-        if (dicaManual) dicaManual.textContent = "Aplicativo instalado. Você já pode usar 'Abrir sistema'.";
-      });
-    })();
+    }
   </script>
 </body>
 </html>
